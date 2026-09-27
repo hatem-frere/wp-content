@@ -285,4 +285,87 @@
             });
     });
 
+    // ── 8. Vendor application actions ─────────────────────────────
+    // Approve, reject, and save notes — all via AJAX without page reload.
+
+    function vendorRequest( action, appId, nonce, notes ) {
+        var body = new FormData();
+        body.append( 'action',         action );
+        body.append( 'nonce',          nonce );
+        body.append( 'application_id', appId );
+        if ( notes !== undefined ) { body.append( 'admin_notes', notes ); }
+        return fetch( cfg.ajaxUrl, { method: 'POST', body: body } ).then( function(r) { return r.json(); } );
+    }
+
+    // Approve.
+    document.addEventListener( 'click', function(e) {
+        var btn = e.target.closest( '.moga-va-approve-btn' );
+        if ( !btn ) return;
+        if ( !confirm( '✅ Approve this vendor application? The applicant will receive an email.' ) ) return;
+        btn.disabled = true;
+        vendorRequest( 'moga_vendor_approve', btn.dataset.id, btn.dataset.nonce )
+            .then( function(json) {
+                if ( json.success ) {
+                    var badge = document.getElementById( 'moga-va-status-' + btn.dataset.id );
+                    if ( badge ) { badge.className = 'moga-db-table__status-badge moga-db-table__status-badge--success moga-va__status-badge'; badge.textContent = 'Approved'; }
+                    var row = document.getElementById( 'moga-va-row-' + btn.dataset.id );
+                    if ( row ) { row.querySelector( '.moga-va__actions' ).innerHTML = '<span style="font-size:.75rem;color:#10b981;">✓ Approved</span>'; }
+                } else {
+                    alert( json.data && json.data.message ? json.data.message : 'Failed.' );
+                    btn.disabled = false;
+                }
+            } )
+            .catch( function() { alert( 'Request failed.' ); btn.disabled = false; } );
+    } );
+
+    // Reject.
+    document.addEventListener( 'click', function(e) {
+        var btn = e.target.closest( '.moga-va-reject-btn' );
+        if ( !btn ) return;
+        if ( !confirm( '❌ Reject this vendor application? The applicant will receive an email.' ) ) return;
+        btn.disabled = true;
+        vendorRequest( 'moga_vendor_reject', btn.dataset.id, btn.dataset.nonce )
+            .then( function(json) {
+                if ( json.success ) {
+                    var badge = document.getElementById( 'moga-va-status-' + btn.dataset.id );
+                    if ( badge ) { badge.className = 'moga-db-table__status-badge moga-db-table__status-badge--danger moga-va__status-badge'; badge.textContent = 'Rejected'; }
+                    var row = document.getElementById( 'moga-va-row-' + btn.dataset.id );
+                    if ( row ) { row.querySelector( '.moga-va__actions' ).innerHTML = '<span style="font-size:.75rem;color:#dc2626;">✗ Rejected</span>'; }
+                } else {
+                    alert( json.data && json.data.message ? json.data.message : 'Failed.' );
+                    btn.disabled = false;
+                }
+            } )
+            .catch( function() { alert( 'Request failed.' ); btn.disabled = false; } );
+    } );
+
+    // Notes toggle.
+    document.addEventListener( 'click', function(e) {
+        var btn = e.target.closest( '.moga-va-notes-toggle' );
+        if ( !btn ) return;
+        var notesRow = document.getElementById( 'moga-va-notes-row-' + btn.dataset.id );
+        if ( !notesRow ) return;
+        notesRow.style.display = notesRow.style.display === 'none' ? '' : 'none';
+    } );
+
+    // Save notes.
+    document.addEventListener( 'click', function(e) {
+        var btn = e.target.closest( '.moga-va-notes-save' );
+        if ( !btn ) return;
+        var textarea = document.getElementById( 'moga-va-notes-' + btn.dataset.id );
+        var feedback = document.getElementById( 'moga-va-notes-fb-' + btn.dataset.id );
+        if ( !textarea ) return;
+        btn.disabled = true;
+        vendorRequest( 'moga_vendor_notes', btn.dataset.id, btn.dataset.nonce, textarea.value )
+            .then( function(json) {
+                btn.disabled = false;
+                if ( feedback ) {
+                    feedback.textContent = json.success ? '✓ Saved' : ( json.data && json.data.message ? json.data.message : 'Failed.' );
+                    feedback.style.color = json.success ? '#10b981' : '#dc2626';
+                    setTimeout( function() { feedback.textContent = ''; }, 3000 );
+                }
+            } )
+            .catch( function() { btn.disabled = false; if(feedback){ feedback.textContent = 'Failed.'; feedback.style.color='#dc2626'; } } );
+    } );
+
 }());

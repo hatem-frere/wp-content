@@ -109,6 +109,11 @@ class Moga_Ajax
         // country. Replaces the DB-driven province <select>.
         // Admin-only — no nopriv equivalent.
         add_action('wp_ajax_moga_province_autocomplete', array(__CLASS__, 'province_autocomplete'));
+
+        // Vendor application actions (admin only).
+        add_action( 'wp_ajax_moga_vendor_approve', array( __CLASS__, 'vendor_approve' ) );
+        add_action( 'wp_ajax_moga_vendor_reject',  array( __CLASS__, 'vendor_reject'  ) );
+        add_action( 'wp_ajax_moga_vendor_notes',   array( __CLASS__, 'vendor_notes'   ) );
     }
 
 
@@ -1368,4 +1373,123 @@ class Moga_Ajax
 
         wp_send_json_success( array( 'provinces' => $provinces ) );
     }
+
+    // ============================================================
+    // VENDOR APPLICATION HANDLERS
+    // ============================================================
+
+    /**
+     * Shared nonce + permission check for vendor application actions.
+     *
+     * @since  1.0.0
+     * @return void Sends JSON error and exits if check fails.
+     */
+    private static function check_vendor_permissions() {
+        if (
+            ! isset( $_POST['nonce'] )
+            || ! wp_verify_nonce(
+                sanitize_text_field( wp_unslash( $_POST['nonce'] ) ),
+                'moga_nonce'
+            )
+        ) {
+            wp_send_json_error( array( 'message' => __( 'Security check failed.', 'moga-travel-core' ) ) );
+        }
+
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Insufficient permissions.', 'moga-travel-core' ) ) );
+        }
+    }
+
+    /**
+     * Approve a vendor application.
+     *
+     * POST: nonce, application_id, admin_notes (optional)
+     *
+     * @since  1.0.0
+     * @return void
+     */
+    public static function vendor_approve() {
+        self::check_vendor_permissions();
+
+        $application_id = isset( $_POST['application_id'] ) ? absint( $_POST['application_id'] ) : 0;
+        $admin_notes    = isset( $_POST['admin_notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['admin_notes'] ) ) : '';
+
+        if ( ! $application_id ) {
+            wp_send_json_error( array( 'message' => __( 'Invalid application ID.', 'moga-travel-core' ) ) );
+        }
+
+        if ( ! class_exists( 'Moga_Vendor_Application' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Vendor application class not loaded.', 'moga-travel-core' ) ) );
+        }
+
+        $handler = new Moga_Vendor_Application();
+        $result  = $handler->approve( $application_id, $admin_notes );
+
+        if ( is_wp_error( $result ) ) {
+            wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+        }
+
+        wp_send_json_success( array( 'message' => __( 'Application approved. Vendor email sent.', 'moga-travel-core' ) ) );
+    }
+
+    /**
+     * Reject a vendor application.
+     *
+     * POST: nonce, application_id, admin_notes (optional)
+     *
+     * @since  1.0.0
+     * @return void
+     */
+    public static function vendor_reject() {
+        self::check_vendor_permissions();
+
+        $application_id = isset( $_POST['application_id'] ) ? absint( $_POST['application_id'] ) : 0;
+        $admin_notes    = isset( $_POST['admin_notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['admin_notes'] ) ) : '';
+
+        if ( ! $application_id ) {
+            wp_send_json_error( array( 'message' => __( 'Invalid application ID.', 'moga-travel-core' ) ) );
+        }
+
+        if ( ! class_exists( 'Moga_Vendor_Application' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Vendor application class not loaded.', 'moga-travel-core' ) ) );
+        }
+
+        $handler = new Moga_Vendor_Application();
+        $result  = $handler->reject( $application_id, $admin_notes );
+
+        if ( is_wp_error( $result ) ) {
+            wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+        }
+
+        wp_send_json_success( array( 'message' => __( 'Application rejected. Vendor email sent.', 'moga-travel-core' ) ) );
+    }
+
+    /**
+     * Save admin notes on a vendor application.
+     *
+     * POST: nonce, application_id, admin_notes
+     *
+     * @since  1.0.0
+     * @return void
+     */
+    public static function vendor_notes() {
+        self::check_vendor_permissions();
+
+        $application_id = isset( $_POST['application_id'] ) ? absint( $_POST['application_id'] ) : 0;
+        $admin_notes    = isset( $_POST['admin_notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['admin_notes'] ) ) : '';
+
+        if ( ! $application_id ) {
+            wp_send_json_error( array( 'message' => __( 'Invalid application ID.', 'moga-travel-core' ) ) );
+        }
+
+        $handler = new Moga_Vendor_Application();
+        $result  = $handler->save_notes( $application_id, $admin_notes );
+
+        if ( is_wp_error( $result ) ) {
+            wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+        }
+
+        wp_send_json_success( array( 'message' => __( 'Notes saved.', 'moga-travel-core' ) ) );
+    }
+
 }

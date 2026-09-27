@@ -2739,3 +2739,136 @@ body.page-template-template-dashboard .moga-main {
     color: var(--moga-gray-400, #9ca3af);
     margin-top: 4px;
 }
+
+/* ============================================================
+   Vendor Applications — specific styles
+   ============================================================ */
+
+.moga-va__applicant {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.moga-va__name {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--moga-gray-900, #111827);
+}
+
+.moga-va__email {
+    font-size: 0.75rem;
+    color: var(--moga-gray-500, #6b7280);
+}
+
+.moga-va__company {
+    font-size: 0.72rem;
+    color: var(--moga-gray-400, #9ca3af);
+    font-style: italic;
+}
+
+.moga-va__phone {
+    font-size: 0.72rem;
+    color: var(--moga-gray-400, #9ca3af);
+}
+
+.moga-va__type-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: var(--moga-gray-100, #f3f4f6);
+    color: var(--moga-gray-700, #374151);
+    white-space: nowrap;
+}
+
+.moga-va__docs {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.moga-va__doc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--moga-primary, #003580);
+    text-decoration: none;
+    padding: 2px 0;
+    transition: color 0.12s ease;
+}
+
+.moga-va__doc-link:hover {
+    color: #002468;
+    text-decoration: underline;
+}
+
+.moga-va__status-badge { white-space: nowrap; }
+
+.moga-va__reviewed-at {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--moga-gray-400, #9ca3af);
+    margin-top: 3px;
+}
+
+/* Notes expandable row */
+.moga-va-notes-row td {
+    padding: 0 !important;
+}
+
+.moga-va-notes-cell {
+    padding: 0 !important;
+    background: var(--moga-gray-50, #f8f9fa) !important;
+    border-bottom: 1px solid var(--moga-gray-200, #e5e7eb);
+}
+
+.moga-va-notes-wrap {
+    padding: 16px 24px;
+}
+
+.moga-va-notes-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--moga-gray-500, #6b7280);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+}
+
+.moga-va-notes-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--moga-gray-200, #e5e7eb);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    color: var(--moga-gray-900, #111827);
+    background: #fff;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s ease;
+    box-sizing: border-box;
+}
+
+.moga-va-notes-textarea:focus {
+    border-color: var(--moga-primary, #003580);
+    box-shadow: 0 0 0 3px rgba(0,53,128,0.08);
+}
+
+.moga-va-notes-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.moga-va-notes-feedback {
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: color 0.15s ease;
+}
